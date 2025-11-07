@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Badges - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Manage Trust Badges</h2>
+    
+    <!-- Assign Badge Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Assign New Badge</h5>
+            <form method="POST" action="{{ url_for('admin.assign_badge') }}" class="row g-3">
+                <div class="col-md-4">
+                    <select name="user_id" class="form-select" required>
+                        <option value="">Select User</option>
+                        {% for user in users %}
+                        <option value="{{ user.id }}">{{ user.full_name }} ({{ user.email }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="badge_type" class="form-select" required>
+                        <option value="">Select Badge Type</option>
+                        <option value="Verified Seller">Verified Seller</option>
+                        <option value="Top Rated">Top Rated</option>
+                        <option value="Trusted Buyer">Trusted Buyer</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">Assign Badge</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Active Badges -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Active Badges</h5>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Badge Type</th>
+                        <th>Assigned By</th>
+                        <th>Assigned Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for badge in badges %}
+                    <tr>
+                        <td>{{ badge.user.full_name }} ({{ badge.user.email }})</td>
+                        <td><span class="badge bg-success">{{ badge.badge_type }}</span></td>
+                        <td>{{ badge.assigned_by_user.full_name if badge.assigned_by_user else 'System' }}</td>
+                        <td>{{ badge.assigned_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.revoke_badge', badge_id=badge.id) }}" 
+                                  class="d-inline" onsubmit="return confirm('Revoke this badge?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

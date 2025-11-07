@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}My Listings - SmartResell{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Listings</h2>
+        <a href="{{ url_for('listings.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Create New Listing
+        </a>
+    </div>
+
+    {% if listings %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Brand/Model</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for listing in listings %}
+                <tr>
+                    <td>{{ listing.brand }} {{ listing.model }}</td>
+                    <td>NPR {{ "{:,}".format(listing.asking_price|int) }}</td>
+                    <td>
+                        {% if listing.status.value == 'Pending' %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% elif listing.status.value == 'Approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif listing.status.value == 'Rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% elif listing.status.value == 'Sold' %}
+                            <span class="badge bg-info">Sold</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ listing.status.value }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ listing.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <a href="{{ url_for('listings.view', listing_id=listing.id) }}" class="btn btn-sm btn-info">View</a>
+                        {% if listing.status.value in ['Approved', 'Pending'] %}
+                            <form method="POST" action="{{ url_for('listings.mark_sold', listing_id=listing.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Mark this listing as sold?');">
+                                <button type="submit" class="btn btn-sm btn-success">Mark Sold</button>
+                            </form>
+                            <a href="{{ url_for('listings.edit', listing_id=listing.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('listings.delete', listing_id=listing.id) }}" class="d-inline" 
+                              onsubmit="return confirm('Are you sure you want to delete this listing?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% if listing.rejection_reason %}
+                <tr>
+                    <td colspan="5">
+                        <small class="text-danger">Rejection reason: {{ listing.rejection_reason }}</small>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        You don't have any listings yet. <a href="{{ url_for('listings.create') }}">Create your first listing</a>!
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

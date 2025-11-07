@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - SmartResell{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Admin Dashboard</h2>
+    
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5>Total Users</h5>
+                    <h2>{{ stats.total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5>Pending Listings</h5>
+                    <h2>{{ stats.pending_listings }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5>Approved Listings</h5>
+                    <h2>{{ stats.approved_listings }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5>Total Transactions</h5>
+                    <h2>{{ stats.total_transactions }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Quick Actions</h5>
+                    <a href="{{ url_for('admin.listings') }}" class="btn btn-primary me-2">Manage Listings</a>
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary me-2">Manage Users</a>
+                    <a href="{{ url_for('admin.transactions') }}" class="btn btn-info me-2">View Transactions</a>
+                    <a href="{{ url_for('admin.badges') }}" class="btn btn-success me-2">Manage Badges</a>
+                    <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-dark">Audit Logs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Listings -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Listings</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_listings %}
+                    <ul class="list-group">
+                        {% for listing in recent_listings %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <div>
+                                <strong>{{ listing.brand }} {{ listing.model }}</strong><br>
+                                <small class="text-muted">{{ listing.status.value }}</small>
+                            </div>
+                            <a href="{{ url_for('listings.view', listing_id=listing.id) }}" class="btn btn-sm btn-info">View</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No recent listings</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Users</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_users %}
+                    <ul class="list-group">
+                        {% for user in recent_users %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <div>
+                                <strong>{{ user.full_name }}</strong><br>
+                                <small class="text-muted">{{ user.email }} - {{ user.user_type.value }}</small>
+                            </div>
+                            <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-info">View</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No recent users</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

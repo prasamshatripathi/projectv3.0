@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.brand }} {{ listing.model }} - SmartResell{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            {% if listing.images %}
+                <div id="carouselExample" class="carousel slide">
+                    <div class="carousel-inner">
+                        {% for image in listing.images %}
+                        <div class="carousel-item {% if image.is_primary or loop.first %}active{% endif %}">
+                            <img src="{{ url_for('uploaded_file', filename=image.image_path) }}" 
+                                 class="d-block w-100" alt="Listing image" style="max-height: 500px; object-fit: contain;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if listing.images|length > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <i class="bi bi-phone fs-1 text-muted"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <h2>{{ listing.brand }} {{ listing.model }}</h2>
+            <h3 class="text-primary">NPR {{ "{:,}".format(listing.asking_price|int) }}</h3>
+            <p class="text-muted">AI Predicted Price: NPR {{ "{:,}".format(listing.predicted_price|int) }}</p>
+            
+            <hr>
+            <h5>Specifications</h5>
+            <ul class="list-unstyled">
+                <li><strong>RAM:</strong> {{ listing.ram_capacity }}GB</li>
+                <li><strong>Storage:</strong> {{ listing.internal_memory }}GB</li>
+                <li><strong>Used Time:</strong> {{ listing.used_time_months }} months</li>
+                <li><strong>Battery Health:</strong> {{ listing.battery_health }}%</li>
+            </ul>
+            
+            <hr>
+            <h5>Condition</h5>
+            <p>{{ listing.condition_description }}</p>
+            
+            {% if listing.show_contact and listing.contact_number %}
+            <hr>
+            <h5>Contact Seller</h5>
+            <p class="mb-0">
+                <i class="bi bi-telephone-fill text-primary"></i> 
+                <strong>Contact:</strong> 
+                <a href="tel:{{ listing.contact_number }}" class="text-decoration-none">{{ listing.contact_number }}</a>
+            </p>
+            {% endif %}
+            
+            {% if listing.status.value in ['Approved', 'Pending'] and current_user.is_authenticated and current_user.id != listing.seller_id %}
+            <form method="POST" action="{{ url_for('listings.purchase', listing_id=listing.id) }}" class="mt-4">
+                <button type="submit" class="btn btn-success btn-lg">Request Purchase</button>
+            </form>
+            {% endif %}
+            
+            {% if current_user.id == listing.seller_id %}
+            <div class="mt-4">
+                {% if listing.status.value in ['Approved', 'Pending'] %}
+                    <form method="POST" action="{{ url_for('listings.mark_sold', listing_id=listing.id) }}" class="d-inline"
+                          onsubmit="return confirm('Mark this listing as sold?');">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Mark as Sold
+                        </button>
+                    </form>
+                    <a href="{{ url_for('listings.edit', listing_id=listing.id) }}" class="btn btn-warning">Edit Listing</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Listings - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Manage Listings</h2>
+    
+    <!-- Filter -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                        <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                        <option value="Sold" {% if status_filter == 'Sold' %}selected{% endif %}>Sold</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Listings Table -->
+    <div class="card">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Brand/Model</th>
+                        <th>Seller</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for listing in listings.items %}
+                    <tr>
+                        <td>{{ listing.id }}</td>
+                        <td>{{ listing.brand }} {{ listing.model }}</td>
+                        <td>{{ listing.seller.email }}</td>
+                        <td>NPR {{ "{:,}".format(listing.asking_price|int) }}</td>
+                        <td>
+                            {% if listing.status.value == 'Pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% elif listing.status.value == 'Approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif listing.status.value == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ listing.status.value }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ listing.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <a href="{{ url_for('listings.view', listing_id=listing.id) }}" class="btn btn-sm btn-info">View</a>
+                            {% if listing.status.value == 'Pending' %}
+                                <form method="POST" action="{{ url_for('admin.approve_listing', listing_id=listing.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" 
+                                        data-bs-target="#rejectModal{{ listing.id }}">Reject</button>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('admin.delete_listing', listing_id=listing.id) }}" 
+                                  class="d-inline" onsubmit="return confirm('Delete this listing?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    
+                    <!-- Reject Modal -->
+                    <div class="modal fade" id="rejectModal{{ listing.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="POST" action="{{ url_for('admin.reject_listing', listing_id=listing.id) }}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Reject Listing</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Reason for rejection:</label>
+                                            <textarea name="reason" class="form-control" rows="3" required></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-danger">Reject</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <!-- Pagination -->
+            {% if listings.pages > 1 %}
+            <nav>
+                <ul class="pagination">
+                    {% if listings.has_prev %}
+                        <li class="page-item"><a class="page-link" href="?page={{ listings.prev_num }}&status={{ status_filter }}">Previous</a></li>
+                    {% endif %}
+                    {% for page_num in listings.iter_pages() %}
+                        {% if page_num %}
+                            <li class="page-item {% if page_num == listings.page %}active{% endif %}">
+                                <a class="page-link" href="?page={{ page_num }}&status={{ status_filter }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if listings.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ listings.next_num }}&status={{ status_filter }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

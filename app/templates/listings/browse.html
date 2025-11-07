@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Listings - SmartResell{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Browse Listings</h2>
+    
+    <!-- Search and Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+                {{ form.hidden_tag() }}
+                <div class="col-md-3">
+                    {{ form.search.label(class="form-label") }}
+                    {{ form.search(class="form-control", placeholder="Search...") }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.brand.label(class="form-label") }}
+                    {{ form.brand(class="form-select") }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.min_price.label(class="form-label") }}
+                    {{ form.min_price(class="form-control") }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.max_price.label(class="form-label") }}
+                    {{ form.max_price(class="form-control") }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.min_ram.label(class="form-label") }}
+                    {{ form.min_ram(class="form-select") }}
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Listings Grid -->
+    <div class="row">
+        {% for listing in listings.items %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if listing.images %}
+                    {% set primary_image = listing.images|selectattr('is_primary', 'equalto', True)|first or listing.images[0] %}
+                    <img src="{{ url_for('uploaded_file', filename=primary_image.image_path) }}" 
+                         class="card-img-top" alt="{{ listing.brand }} {{ listing.model }}" 
+                         style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="bi bi-phone fs-1 text-muted"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ listing.brand }} {{ listing.model }}</h5>
+                    <p class="card-text">
+                        <strong class="text-primary">NPR {{ "{:,}".format(listing.asking_price|int) }}</strong><br>
+                        <small class="text-muted">Predicted: NPR {{ "{:,}".format(listing.predicted_price|int) }}</small><br>
+                        RAM: {{ listing.ram_capacity }}GB | Storage: {{ listing.internal_memory }}GB<br>
+                        Used: {{ listing.used_time_months }} months | Battery: {{ listing.battery_health }}%
+                    </p>
+                    <a href="{{ url_for('listings.view', listing_id=listing.id) }}" class="btn btn-primary">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No listings found.</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if listings.pages > 1 %}
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if listings.has_prev %}
+                <li class="page-item"><a class="page-link" href="?page={{ listings.prev_num }}">Previous</a></li>
+            {% endif %}
+            {% for page_num in listings.iter_pages() %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == listings.page %}active{% endif %}">
+                        <a class="page-link" href="?page={{ page_num }}">{{ page_num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            {% if listings.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ listings.next_num }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+

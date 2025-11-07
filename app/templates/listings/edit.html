@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Listing - SmartResell{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Edit Listing</h2>
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                {{ form.hidden_tag() }}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            {{ form.brand.label(class="form-label") }}
+                            <input list="brands_list" class="form-control" id="brand" name="brand" 
+                                   value="{{ form.brand.data or listing.brand }}" required>
+                            <datalist id="brands_list">
+                                {% for brand in brands %}
+                                <option value="{{ brand }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        <div class="mb-3">
+                            {{ form.model.label(class="form-label") }}
+                            <select class="form-control" id="model" name="model" required>
+                                <option value="{{ listing.model }}">{{ listing.model }}</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            {{ form.ram_capacity.label(class="form-label") }}
+                            {{ form.ram_capacity(class="form-select") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.internal_memory.label(class="form-label") }}
+                            {{ form.internal_memory(class="form-select") }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            {{ form.used_time_months.label(class="form-label") }}
+                            {{ form.used_time_months(class="form-control") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.battery_health.label(class="form-label") }}
+                            {{ form.battery_health(class="form-control") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.condition_description.label(class="form-label") }}
+                            {{ form.condition_description(class="form-control", rows="4") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.asking_price.label(class="form-label") }}
+                            {{ form.asking_price(class="form-control") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.contact_number.label(class="form-label") }}
+                            {{ form.contact_number(class="form-control", placeholder="Leave empty to use account phone") }}
+                            <small class="form-text text-muted">Current: {{ listing.contact_number or listing.seller.phone_number }}</small>
+                        </div>
+                        <div class="mb-3">
+                            {{ form.show_contact.label(class="form-label") }}
+                            {{ form.show_contact(class="form-select") }}
+                            <small class="form-text text-muted">Choose whether buyers can see your contact number</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Update Listing</button>
+                    <a href="{{ url_for('listings.view', listing_id=listing.id) }}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const brandModels = {{ brand_models_json|safe }};
+const brandInput = document.getElementById('brand');
+const modelSelect = document.getElementById('model');
+
+brandInput.addEventListener('input', function() {
+    const brand = this.value.trim();
+    modelSelect.innerHTML = '<option value="">-- Select model --</option>';
+    
+    if (brandModels[brand]) {
+        brandModels[brand].forEach(function(model) {
+            const option = document.createElement('option');
+            option.value = model;
+            option.textContent = model;
+            modelSelect.appendChild(option);
+        });
+    }
+});
+</script>
+{% endblock %}
+

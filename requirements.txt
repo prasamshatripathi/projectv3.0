@@ -1,0 +1,15 @@
+flask
+flask-login
+flask-sqlalchemy
+flask-migrate
+flask-wtf
+wtforms
+email-validator
+werkzeug
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+pillow
+python-dotenv
